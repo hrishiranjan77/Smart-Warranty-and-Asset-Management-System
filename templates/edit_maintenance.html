@@ -1,0 +1,99 @@
+<<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Edit Maintenance</title>
+</head>
+
+<body>
+
+    <h1>✏️ Edit Maintenance Record</h1>
+
+    <form method="POST"
+          action="/update-maintenance/{{ record['id'] }}">
+
+        <label>Product / Vehicle Name:</label><br>
+        <input type="text"
+               name="product_name"
+               value="{{ record['product_name'] }}"
+               required>
+
+        <br><br>
+
+        <label>Service Type:</label><br>
+        <select name="service_type" required>
+
+            <option value="Oil Change"
+                {% if record['service_type'] == 'Oil Change' %}selected{% endif %}>
+                🛢️ Oil Change
+            </option>
+
+            <option value="General Service"
+                {% if record['service_type'] == 'General Service' %}selected{% endif %}>
+                🔧 General Service
+            </option>
+
+            <option value="Repair"
+                {% if record['service_type'] == 'Repair' %}selected{% endif %}>
+                🛠️ Repair
+            </option>
+
+            <option value="Tyre Change"
+                {% if record['service_type'] == 'Tyre Change' %}selected{% endif %}>
+                🚗 Tyre Change
+            </option>
+
+            <option value="Battery Change"
+                {% if record['service_type'] == 'Battery Change' %}selected{% endif %}>
+                🔋 Battery Change
+            </option>
+
+            <option value="Other"
+                {% if record['service_type'] == 'Other' %}selected{% endif %}>
+                📦 Other
+            </option>
+
+        </select>
+
+        <br><br>
+
+        <label>Service Date:</label><br>
+        <input type="date"
+               name="service_date"
+               value="{{ record['service_date'] }}"
+               required>
+
+        <br><br>
+
+        <label>Next Service Date:</label><br>
+        <input type="date"
+               name="next_service_date"
+               value="{{ record['next_service_date'] }}"
+               required>
+
+        <br><br>
+
+        <label>Notes:</label><br>
+        <textarea name="notes"
+                  rows="4"
+                  cols="40">{{ record['notes'] or '' }}</textarea>
+
+        <br><br>
+
+        <button type="submit">
+            Update Maintenance
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="/maintenance">
+        <button type="button">
+            ← Back to Maintenance
+        </button>
+    </a>
+
+</body>
+
+</html>

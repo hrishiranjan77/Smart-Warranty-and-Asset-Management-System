@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Warranty AI Assistant</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .chat-box {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #fafafa;
+        }
+
+        .user-message {
+            text-align: right;
+            margin: 10px;
+        }
+
+        .user-message span {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+        }
+
+        .ai-message {
+            text-align: left;
+            margin: 10px;
+        }
+
+        .ai-message span {
+            display: inline-block;
+            background: #e5e7eb;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+            white-space: pre-wrap;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .examples {
+            margin-top: 20px;
+        }
+
+        .examples button {
+            margin: 5px;
+            background: #64748b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>🤖 Warranty AI Assistant</h1>
+
+        <p style="text-align:center;">
+            Ask questions about your warranties, maintenance and vehicle documents.
+        </p>
+
+
+        <div class="chat-box" id="chatBox">
+
+            <div class="ai-message">
+                <span>👋 Hello! Ask me about your warranties, maintenance or vehicle documents.</span>
+            </div>
+
+        </div>
+
+
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Ask something..."
+            >
+
+            <button onclick="sendMessage()">
+                Send
+            </button>
+
+        </div>
+
+
+        <div class="examples">
+
+            <p><b>Try asking:</b></p>
+
+            <button onclick="askExample('Which warranties are expired?')">
+                Expired warranties
+            </button>
+
+            <button onclick="askExample('What maintenance is due soon?')">
+                Maintenance due soon
+            </button>
+
+            <button onclick="askExample('Which vehicle documents are expired?')">
+                Expired vehicle documents
+            </button>
+
+        </div>
+
+
+        <a href="/" class="back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function escapeHtml(text) {
+
+    const div = document.createElement("div");
+
+    div.textContent = text;
+
+    return div.innerHTML;
+
+}
+
+
+function addUserMessage(message) {
+
+    const chatBox = document.getElementById("chatBox");
+
+    chatBox.innerHTML += `
+        <div class="user-message">
+            <span>${escapeHtml(message)}</span>
+        </div>
+    `;
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+}
+
+
+function addAIMessage(message) {
+
+    const chatBox = document.getElementById("chatBox");
+
+    chatBox.innerHTML += `
+        <div class="ai-message">
+            <span>${escapeHtml(message)}</span>
+        </div>
+    `;
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+}
+
+
+async function sendMessage() {
+
+    const input = document.getElementById("userInput");
+
+    const message = input.value.trim();
+
+
+    if (!message) {
+        return;
+    }
+
+
+    addUserMessage(message);
+
+    input.value = "";
+
+
+    try {
+
+        const response = await fetch("/ask-ai", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message: message
+            })
+
+        });
+
+
+        const data = await response.json();
+
+
+        if (data.reply) {
+            addAIMessage(data.reply);
+        } else {
+            addAIMessage("❌ No reply received.");
+        }
+
+
+    } catch (error) {
+    console.error("CHAT ERROR:", error);
+
+    addMessage(
+        "❌ Error: " + error.message,
+        "bot"
+    );
+}
+
+}
+
+
+function askExample(question) {
+
+    document.getElementById("userInput").value = question;
+
+    sendMessage();
+
+}
+
+
+document
+    .getElementById("userInput")
+    .addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+
+    });
+
+</script>
+
+</body>
+
+</html>

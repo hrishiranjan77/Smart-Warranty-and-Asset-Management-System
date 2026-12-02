@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Edit Vehicle Document</title>
+</head>
+
+<body>
+
+    <h1>✏️ Edit Vehicle Document</h1>
+
+    <form method="POST" action="/update-vehicle-document/{{ document['id'] }}">
+
+        <label>Vehicle Name:</label><br>
+        <input type="text"
+               name="vehicle_name"
+               value="{{ document['vehicle_name'] }}"
+               required>
+
+        <br><br>
+
+        <label>Insurance Expiry Date:</label><br>
+        <input type="date"
+               name="insurance_expiry"
+               value="{{ document['insurance_expiry'] or '' }}">
+
+        <br><br>
+
+        <label>PUC Expiry Date:</label><br>
+        <input type="date"
+               name="puc_expiry"
+               value="{{ document['puc_expiry'] or '' }}">
+
+        <br><br>
+
+        <label>Notes:</label><br>
+        <textarea name="notes"
+                  rows="4"
+                  cols="40">{{ document['notes'] or '' }}</textarea>
+
+        <br><br>
+
+        <button type="submit">Update Vehicle Document</button>
+
+    </form>
+
+    <br>
+
+    <a href="/vehicle-documents">
+        <button type="button">← Back to Vehicle Documents</button>
+    </a>
+
+</body>
+
+</html>

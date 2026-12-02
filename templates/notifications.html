@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Notifications</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+
+        .navbar {
+            background: #1f2937;
+            color: white;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 40px auto;
+        }
+
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .notification {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 6px solid #f59e0b;
+        }
+
+        .notification.danger {
+            border-left-color: #dc2626;
+        }
+
+        .notification.warning {
+            border-left-color: #f59e0b;
+        }
+
+        .notification h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .type {
+            font-size: 13px;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .success {
+            background: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        @media (max-width: 700px) {
+
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .navbar a {
+                margin: 0 8px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        <h2>📦 Digital Warranty Locker</h2>
+
+        <div>
+
+            <a href="/">Dashboard</a>
+
+            <a href="/maintenance">Maintenance</a>
+
+            <a href="/vehicle-documents">Vehicle Documents</a>
+
+            <a href="/notifications">🔔 Notifications</a>
+
+            <a href="/logout">Logout</a>
+
+        </div>
+
+    </div>
+
+
+    <div class="container">
+
+        <div class="header">
+
+            <h1>🔔 Smart Notifications</h1>
+
+            <p>
+                Important warranty, maintenance and vehicle document alerts.
+            </p>
+
+        </div>
+
+
+        {% if notifications %}
+
+            {% for notification in notifications %}
+
+                <div class="notification {{ notification.level }}">
+
+                    <div class="type">
+
+                        {{ notification.type }}
+
+                    </div>
+
+                    <h3>
+
+                        {% if notification.level == "danger" %}
+                            🔴
+                        {% else %}
+                            🟠
+                        {% endif %}
+
+                        {{ notification.title }}
+
+                    </h3>
+
+                    <p>
+
+                        <strong>{{ notification.name }}</strong>
+
+                        — {{ notification.message }}
+
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <div class="success">
+
+                <h2>🎉 All caught up!</h2>
+
+                <p>
+                    No warranty, maintenance or vehicle document alerts right now.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+</body>
+
+</html>

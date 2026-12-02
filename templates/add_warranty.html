@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Warranty</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 700px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-bottom: 25px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 11px;
+            margin-top: 6px;
+            margin-bottom: 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+            font-size: 15px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .ocr-box {
+            margin-top: 10px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        #ocrResult {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            white-space: pre-wrap;
+            min-height: 80px;
+        }
+
+        .message {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #2563eb;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>➕ Add Product Warranty</h1>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              action="/add-warranty">
+
+            <label>Product Name:</label>
+
+            <input
+                type="text"
+                name="product_name"
+                required
+            >
+
+            <label>Brand:</label>
+
+            <input
+                type="text"
+                name="brand"
+                required
+            >
+
+            <label>Category:</label>
+
+            <select name="category" required>
+
+                <option value="">Select Category</option>
+
+                <option value="Mobile">📱 Mobile</option>
+
+                <option value="Laptop">💻 Laptop</option>
+
+                <option value="Vehicle">🚗 Vehicle</option>
+
+                <option value="Appliance">🏠 Appliance</option>
+
+                <option value="Electronics">📺 Electronics</option>
+
+                <option value="Furniture">🪑 Furniture</option>
+
+                <option value="Other">📦 Other</option>
+
+            </select>
+
+            <label>Purchase Date:</label>
+
+            <input
+                type="date"
+                name="purchase_date"
+                required
+            >
+
+            <label>Warranty Expiry Date:</label>
+
+            <input
+                type="date"
+                name="expiry_date"
+                required
+            >
+
+            <label>Invoice Number:</label>
+
+            <input
+                type="text"
+                name="invoice_number"
+                id="invoice_number"
+                required
+            >
+
+            <label>Upload Invoice:</label>
+
+            <input
+                type="file"
+                name="invoice_file"
+                id="invoice_file"
+                accept=".jpg,.jpeg,.png"
+                required
+            >
+
+            <div class="ocr-box">
+
+                <button
+                    type="button"
+                    onclick="scanInvoice()"
+                >
+                    🔍 Scan Invoice with OCR
+                </button>
+
+                <div id="ocrMessage" class="message"></div>
+
+                <div id="ocrResult">
+                    OCR text will appear here...
+                </div>
+
+            </div>
+
+            <br><br>
+
+            <button type="submit">
+                💾 Save Warranty
+            </button>
+
+        </form>
+
+        <a href="/" class="back">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+async function scanInvoice() {
+
+    const fileInput = document.getElementById("invoice_file");
+    const message = document.getElementById("ocrMessage");
+    const result = document.getElementById("ocrResult");
+
+    if (!fileInput.files.length) {
+
+        message.innerText =
+            "⚠️ Please select an invoice image first.";
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append(
+        "invoice_file",
+        fileInput.files[0]
+    );
+
+    message.innerText =
+        "⏳ Reading invoice...";
+
+    result.innerText = "";
+
+    try {
+
+        const response = await fetch(
+            "/ocr-invoice",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!data.success) {
+
+            message.innerText =
+                "❌ " + data.error;
+
+            return;
+        }
+
+        const text = data.text;
+
+        message.innerText =
+            "✅ Invoice scanned successfully!";
+
+        result.innerText = text;
+
+
+        /* ================= PRODUCT NAME ================= */
+
+        let productName = "";
+
+        const productMatch = text.match(
+            /(MacBook Air[^\n]*|MacBook[^\n]*|iPhone[^\n]*|AirPods[^\n]*)/i
+        );
+
+        if (productMatch) {
+
+            productName =
+                productMatch[1].trim();
+        }
+
+
+        /* ================= BRAND ================= */
+
+        let brand = "";
+
+        if (/Apple/i.test(text)) {
+
+            brand = "Apple";
+        }
+
+
+        /* ================= INVOICE NUMBER ================= */
+
+        let invoiceNumber = "";
+
+        const invoiceMatch = text.match(
+            /Invoice\s*No\.?\s*[:\-]?\s*([A-Z0-9]+)/i
+        );
+
+        if (invoiceMatch) {
+
+            invoiceNumber =
+                invoiceMatch[1];
+        }
+
+
+        /* ================= INVOICE DATE ================= */
+
+        let purchaseDate = "";
+
+        const dateMatch = text.match(
+            /Invoice\s*Date\s*[:\-]?\s*(\d{2})\/(\d{2})\/(\d{4})/i
+        );
+
+        if (dateMatch) {
+
+            const day = dateMatch[1];
+            const month = dateMatch[2];
+            const year = dateMatch[3];
+
+            purchaseDate =
+                `${year}-${month}-${day}`;
+        }
+
+
+        /* ================= FILL PRODUCT NAME ================= */
+
+        if (productName) {
+
+            document.querySelector(
+                'input[name="product_name"]'
+            ).value = productName;
+        }
+
+
+        /* ================= FILL BRAND ================= */
+
+        if (brand) {
+
+            document.querySelector(
+                'input[name="brand"]'
+            ).value = brand;
+        }
+
+
+        /* ================= FILL INVOICE NUMBER ================= */
+
+        if (invoiceNumber) {
+
+            document.querySelector(
+                'input[name="invoice_number"]'
+            ).value = invoiceNumber;
+        }
+
+
+        /* ================= FILL PURCHASE DATE ================= */
+
+        if (purchaseDate) {
+
+            document.querySelector(
+                'input[name="purchase_date"]'
+            ).value = purchaseDate;
+        }
+
+
+        /* ================= CATEGORY ================= */
+
+        const categorySelect =
+            document.querySelector(
+                'select[name="category"]'
+            );
+
+        if (categorySelect && productName) {
+
+            if (/macbook|laptop/i.test(productName)) {
+
+                categorySelect.value = "Laptop";
+
+            } else if (/iphone|phone|mobile/i.test(productName)) {
+
+                categorySelect.value = "Mobile";
+
+            } else if (/airpods|electronic/i.test(productName)) {
+
+                categorySelect.value = "Electronics";
+
+            } else if (/vehicle|car|bike/i.test(productName)) {
+
+                categorySelect.value = "Vehicle";
+            }
+        }
+
+    }
+
+    catch (error) {
+
+        message.innerText =
+            "❌ OCR request failed.";
+
+        console.error(error);
+    }
+
+}
+
+</script>
+
+</body>
+
+</html>

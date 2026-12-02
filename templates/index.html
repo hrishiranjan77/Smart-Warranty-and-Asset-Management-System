@@ -1,0 +1,152 @@
+                   
+🛡
+VAULTIX
+SMART ASSET MANAGEMENT
+
+WORKSPACE
+▦
+Dashboard
+▣
+My Products
+◈
+Warranties
+⚙
+Maintenance
+🚘
+Vehicle Documents
+▤
+Invoice Vault
+♧
+Notifications
+✦
+AI Assistant
+↪   Sign out
+YOUR PERSONAL ASSET WORKSPACE
+Smart Warranty & Asset Management
+●   System overview
+       
+               
+           
+📊 Dashboard
+           
+                Manage warranties, invoices, maintenance and vehicle documents in one place.            
+
+       
+               
+                       
+               
+📦 Total Warranties
+               
+                    {{ warranties|length }}                
+           
+                       
+               
+🔧 Maintenance Records
+               
+                    {{ maintenance_records|length }}                
+           
+                       
+               
+🚗 Vehicle Documents
+               
+                    {{ vehicle_documents|length }}                
+           
+                       
+               
+⚠️ Expiring Warranties
+               
+                    {{ expiring_warranties|length }}                
+           
+                       
+               
+🚨 Vehicle Alerts
+               
+                    {{ vehicle_alerts|length }}                
+           
+                       
+               
+📅 Upcoming Maintenance
+               
+                    {{ maintenance_records|length }}                
+           
+       
+               
+           
+⚡ Quick Actions
+           
+               
+                    ➕ Add Warranty                
+               
+                    🔧 Manage Maintenance                
+               
+                    🚗 Vehicle Documents                
+               
+    📥 Export Warranty Report
+    🔔 Smart Notifications
+    🤖 Smart AI Assistant
+           
+       
+               
+           
+🔎 Search & Filter
+           
+               
+{{ search }}
+               
+All Categories
+                                   Search                
+               
+                    Clear                
+           
+       
+               
+📋 Warranty Records
+            {% if warranties %}            
+                {% for warranty in warranties %}                                                                         {% endfor %}                
+Product ID	Product	Brand	Category	Purchase Date	Expiry Date	Invoice Number	Status	Action
+        {% if warranty["product_id"] %}                             {{ warranty["product_id"] }}                     {% else %}             Not Generated         {% endif %}    	        {{ warranty["product_name"] }}    	        {{ warranty["brand"] }}    	        {{ warranty["category"] or "Not Added" }}    	        {{ warranty["purchase_date"] }}    	        {{ warranty["expiry_date"] }}    	        {{ warranty["invoice_number"] }}    	        {% if warranty["status"] == "Expired" %}                             🔴 Expired                     {% elif warranty["status"] == "Expiring Soon" %}                             🟠 Expiring Soon                     {% else %}                             🟢 Active                     {% endif %}    	                    ✏️ Edit                             🗑️ Delete                 {% if warranty["invoice_file"] %}                             📄 Invoice                     {% endif %}    
+           
+            {% else %}                
+No warranty records found.
+
+            {% endif %}        
+               
+⚠️ Warranty Alerts
+            {% if expiring_warranties %}                 {% for warranty in expiring_warranties %}                
+                    ⚠️                                             {{ warranty["product_name"] }}                                         expires on                                             {{ warranty["expiry_date"] }}                                         —                     {{ warranty["days_left"] }}                     days remaining.                
+                {% endfor %}             {% else %}                
+                    ✅ No warranties are expiring within 30 days.                
+            {% endif %}        
+               
+           
+🔧 Maintenance Alerts
+            {% if maintenance_records %}                 {% for record in maintenance_records %}                     {% if record["days_left"] < 0 %}                    
+                        🔴                                                     {{ record["product_name"] }}                                                 maintenance is overdue by                                                     {{ record["days_left"]|abs }}                                                 days.                    
+                    {% elif record["days_left"] <= 30 %}                    
+                        ⚠️                                                     {{ record["product_name"] }}                                                 maintenance is due in                                                     {{ record["days_left"] }}                                                 days.                    
+                    {% endif %}                 {% endfor %}             {% else %}                
+                    ✅ No maintenance alerts.                
+            {% endif %}        
+               
+           
+🚗 Vehicle Document Alerts
+            {% if vehicle_alerts %}                 {% for alert in vehicle_alerts %}                     {% if alert["days_left"] < 0 %}                    
+                        🔴                                                     {{ alert["vehicle_name"] }}                                                 {{ alert["document_type"] }}                         expired on                                                     {{ alert["expiry_date"] }}                         .                    
+                    {% elif alert["days_left"] == 0 %}                    
+                        🟠                                                     {{ alert["vehicle_name"] }}                                                 {{ alert["document_type"] }}                         expires today!                    
+                    {% else %}                    
+                        ⚠️                                                     {{ alert["vehicle_name"] }}                                                 {{ alert["document_type"] }}                         expires on                                                     {{ alert["expiry_date"] }}                                                 —                         {{ alert["days_left"] }}                         days remaining.                    
+                    {% endif %}                 {% endfor %}             {% else %}                
+                    ✅ No insurance or PUC documents are expiring within 30 days.                
+            {% endif %}            
+                            🚗 Manage Vehicle Documents                    
+               
+           
+🔧 Maintenance Tracker
+           
+                Manage service history and upcoming maintenance.            
+
+           
+                            Open Maintenance Tracker                    
+   
+    🤖            {{ notification_count }}    

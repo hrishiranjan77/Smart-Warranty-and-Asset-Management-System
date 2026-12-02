@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Product Details - {{ product["product_id"] }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .product-id {
+            display: inline-block;
+            background: #eeeeee;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .detail {
+            padding: 14px 0;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .label {
+            font-weight: bold;
+        }
+
+        .status {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 10px;
+            background: #f1f1f1;
+            font-weight: bold;
+        }
+
+        .qr-section {
+            margin-top: 35px;
+            padding: 25px;
+            text-align: center;
+            background: #fafafa;
+            border-radius: 12px;
+        }
+
+        .qr-section img {
+            display: block;
+            margin: 20px auto;
+            width: 250px;
+            height: 250px;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            text-decoration: none;
+            background: #333333;
+            color: white;
+            border-radius: 8px;
+        }
+
+        hr {
+            margin: 30px 0;
+            border: none;
+            border-top: 1px solid #dddddd;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>📦 Product Details</h1>
+
+        <div class="product-id">
+            🆔 {{ product["product_id"] }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Product Name:</span>
+            {{ product["product_name"] }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Brand:</span>
+            {{ product["brand"] }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Category:</span>
+            {{ product["category"] or "Not Added" }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Purchase Date:</span>
+            {{ product["purchase_date"] }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Warranty Expiry:</span>
+            {{ product["expiry_date"] }}
+        </div>
+
+        <div class="detail">
+            <span class="label">Invoice Number:</span>
+            {{ product["invoice_number"] }}
+        </div>
+
+        <div class="status">
+            {{ warranty_status }}
+        </div>
+
+
+        <hr>
+
+        <h2>🔧 Maintenance & Service Details</h2>
+
+        <div class="status">
+            {{ maintenance_status }}
+        </div>
+
+        {% if next_service_date %}
+
+            <div class="detail">
+                <span class="label">
+                    Next Service Date:
+                </span>
+
+                {{ next_service_date }}
+            </div>
+
+        {% endif %}
+
+
+        {% if maintenance_records %}
+
+            <h3>📋 Service History</h3>
+
+            {% for record in maintenance_records %}
+
+                <div class="detail">
+
+                    <div>
+                        <span class="label">
+                            Service Type:
+                        </span>
+
+                        {{ record["service_type"] }}
+                    </div>
+
+                    <div>
+                        <span class="label">
+                            Service Date:
+                        </span>
+
+                        {{ record["service_date"] }}
+                    </div>
+
+                    {% if record["next_service_date"] %}
+
+                        <div>
+                            <span class="label">
+                                Next Service:
+                            </span>
+
+                            {{ record["next_service_date"] }}
+                        </div>
+
+                    {% endif %}
+
+                    {% if record["notes"] %}
+
+                        <div>
+                            <span class="label">
+                                Notes:
+                            </span>
+
+                            {{ record["notes"] }}
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>
+                🔧 No maintenance records found for this product.
+            </p>
+
+        {% endif %}
+
+
+        <div class="qr-section">
+
+            <h2>📱 Product QR Code</h2>
+
+            {% if qr_image %}
+
+                <img
+                    src="data:image/png;base64,{{ qr_image }}"
+                    alt="Product QR Code"
+                >
+
+                <p>
+                    Scan this QR code to open this product's
+                    complete details.
+                </p>
+
+            {% else %}
+
+                <p>
+                    ❌ QR Code could not be generated.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+
+        <a href="/" class="button">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

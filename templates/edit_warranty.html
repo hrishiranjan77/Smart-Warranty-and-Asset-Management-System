@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Warranty</title>
+</head>
+
+<body>
+
+    <h1>Edit Warranty</h1>
+
+    <form method="POST" action="/update/{{ warranty['id'] }}">
+
+        <label>Product Name:</label><br>
+        <input
+            type="text"
+            name="product_name"
+            value="{{ warranty['product_name'] }}"
+            required
+        >
+        <br><br>
+
+        <label>Brand:</label><br>
+        <input
+            type="text"
+            name="brand"
+            value="{{ warranty['brand'] }}"
+            required
+        >
+        <br><br>
+
+        <label>Purchase Date:</label><br>
+        <input
+            type="date"
+            name="purchase_date"
+            value="{{ warranty['purchase_date'] }}"
+            required
+        >
+        <br><br>
+
+        <label>Warranty Expiry Date:</label><br>
+        <input
+            type="date"
+            name="expiry_date"
+            value="{{ warranty['expiry_date'] }}"
+            required
+        >
+        <br><br>
+
+        <label>Invoice Number:</label><br>
+        <input
+            type="text"
+            name="invoice_number"
+            value="{{ warranty['invoice_number'] }}"
+            required
+        >
+        <br><br>
+
+        <button type="submit">Update Warranty</button>
+
+    </form>
+
+</body>
+</html>
